@@ -73,3 +73,20 @@ Recorded only. Nothing here was fixed.
 16. `developer/about.md` has typos in links (`githube.com/asifullmamun`, "Linkeding").
 17. Font licensing: SutonnyMJ and AdorNiorrit are Bijoy/ANSI fonts; check their licence before shipping them in a public repo.
 18. The old `README.md` was copied from another project (createPdf) and did not describe this site. Replaced in this change.
+
+## Fixes (2026-12-20)
+
+- 1: roll and madrasah code are kept to digits and looked up with prepared statements.
+- 2: every database value and the madrasah code are escaped with `htmlspecialchars` (helper `e()`); the PDF file name is built with `json_encode`.
+- 3: `result/config/install.php` runs from the command line only (`php result/config/install.php`).
+- 4: `result/config/.htaccess` blocks web access to the folder (Apache 2.4). On nginx, add a matching `location` rule.
+- 5: the remote script from asifulmamun.info is removed from every page. The empty `#notice` and `#route*` divs are left in place.
+- 6: connection errors go to the PHP error log; visitors see a short Bengali message. The sample password in `conn-sample.php` is replaced with placeholders.
+- 7: lookups use `CAST(... AS UNSIGNED)`, so codes with or without leading zeros both work. The "drop the zeros" note on the madrasah form is removed.
+- 8: one query per result page instead of about 16.
+- 9: `index.php` checks `isset($_GET['result'])`.
+- 10: `<th>` closing tag fixed; the count function is gone (uses the fetched rows).
+- 12: `install.php` and `db.sql` use `utf8mb4`; the connection sets `utf8mb4`.
+- 13, 16: `alert` typo fixed in `developer/route.js`; GitHub and LinkedIn typos fixed in `developer/about.md`.
+
+Not changed: 11 (exam name and table hard-coded), 14, 15, 17 (font licence).

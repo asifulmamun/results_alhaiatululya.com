@@ -1,1 +1,1 @@
-aleart('Hello');
+alert('Hello');

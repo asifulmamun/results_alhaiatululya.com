@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS `alhasmtq_results1442`.`takmil_1442` (
     `total` varchar(250),
     `division` varchar(250),
     `name` longtext
-) DEFAULT CHARACTER SET utf8 COLLATE utf8_general_ci;
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- check duplicate
 /* SELECT

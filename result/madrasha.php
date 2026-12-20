@@ -5,7 +5,18 @@
 require_once './config/conn.php'; // DB
 require_once './config/config.php'; // configuration
 
-$madrasah_code = $_GET['madrasah_code'];
+$madrasah_code = clean_number(isset($_GET['madrasah_code']) ? $_GET['madrasah_code'] : '');
+
+// All students of one madrasah, read once.
+$rows = array();
+if ($madrasah_code !== '') {
+    $stmt = $conn->prepare('SELECT * FROM takmil_1442 WHERE CAST(`madrasah_code` AS UNSIGNED) = ?');
+    $stmt->bind_param('s', $madrasah_code);
+    $stmt->execute();
+    $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    $stmt->close();
+}
+$conn->close();
 
 /* For get result ('Column Name;)
 * echo result_data('name');
@@ -33,19 +44,8 @@ $madrasah_code = $_GET['madrasah_code'];
         </header>
         <div class="info">
             <p class="student_info">
-                <span>মাদ্রাসা কোডঃ</span><span class="ansi_font">&nbsp;<?php echo $madrasah_code; ?></span>
-                <span>মোটঃ</span><span class="">&nbsp;<?php
-
-                    // Total
-                    function total_count($cols){
-                        global $conn, $madrasah_code;
-                        return $conn->query('SELECT ' . $cols . ' FROM takmil_1442 WHERE `madrasah_code` =  ' . $madrasah_code)->num_rows;
-                    }
-
-                    echo total_count('division');
-
-                
-                ?></span>
+                <span>মাদ্রাসা কোডঃ</span><span class="ansi_font">&nbsp;<?php echo e($madrasah_code); ?></span>
+                <span>মোটঃ</span><span class="">&nbsp;<?php echo count($rows); ?></span>
             </p>
         </div>
         <div class="results">
@@ -68,7 +68,7 @@ echo '<tr>';
                 echo '<th>নাসাঈ ও ইবনু মাজাহ</th>';
                 echo '<th>শরহু মা`আনিল আসার</th>';
                 echo '<th>মুওয়াত্তাআন</th>';
-                echo '<th>কিরাআত</td>';
+                echo '<th>কিরাআত</th>';
 echo '</tr>';
 
 ?>
@@ -78,30 +78,27 @@ echo '</tr>';
 <?php
 
 // geting result
-$sql = "SELECT * FROM takmil_1442 WHERE `madrasah_code` = $madrasah_code";
-$result = $conn->query($sql);
-
-if ($result->num_rows > 0) {
+if (count($rows) > 0) {
 
       // output data of each row
-      while($row = $result->fetch_assoc()) {
+      foreach ($rows as $row) {
 
         echo '<tr>';
-                echo '<td>' . $row['roll'] . '</td>';
-                echo '<td class="ansi_font">' . $row['name'] . '</td>';
+                echo '<td>' . e($row['roll']) . '</td>';
+                echo '<td class="ansi_font">' . e($row['name']) . '</td>';
                 echo '<td>' . division($row['division']) . '</td>';
-                echo '<td>' . $row['total'] . '</td>';
-                echo '<td>' . $row['bukhari_101'] . '</td>';
-                echo '<td>' . $row['bukhari_102'] . '</td>';
-                echo '<td>' . $row['muslim_103'] . '</td>';
-                echo '<td>' . $row['muslim_104'] . '</td>';
-                echo '<td>' . $row['tirmizi_105'] . '</td>';
-                echo '<td>' . $row['tirmizi_106'] . '</td>';
-                echo '<td>' . $row['abu_daud_107'] . '</td>';
-                echo '<td>' . $row['nasai_108'] . '</td>';
-                echo '<td>' . $row['tohavi_109'] . '</td>';
-                echo '<td>' . $row['muatta_110'] . '</td>';
-                echo '<td>' . $row['kiriyat_111'] . '</td>';
+                echo '<td>' . e($row['total']) . '</td>';
+                echo '<td>' . e($row['bukhari_101']) . '</td>';
+                echo '<td>' . e($row['bukhari_102']) . '</td>';
+                echo '<td>' . e($row['muslim_103']) . '</td>';
+                echo '<td>' . e($row['muslim_104']) . '</td>';
+                echo '<td>' . e($row['tirmizi_105']) . '</td>';
+                echo '<td>' . e($row['tirmizi_106']) . '</td>';
+                echo '<td>' . e($row['abu_daud_107']) . '</td>';
+                echo '<td>' . e($row['nasai_108']) . '</td>';
+                echo '<td>' . e($row['tohavi_109']) . '</td>';
+                echo '<td>' . e($row['muatta_110']) . '</td>';
+                echo '<td>' . e($row['kiriyat_111']) . '</td>';
         echo '</tr>';
 
       }
@@ -109,8 +106,6 @@ if ($result->num_rows > 0) {
     } else {
         echo "Contact With Board.";
     }/* if else */
-    
-    $conn->close();
 ?>
 
 
@@ -123,7 +118,6 @@ if ($result->num_rows > 0) {
     <div class="bottom_help"><button onclick="window.print()">প্রিন্ট</button><a class="button" href="./../?result=form_madrasha">আরো রেজাল্ট দেখুন</a></div>
     <div id="route5"></div>
     <script src="./js/htmlToPdf.js"></script>
-    <script src="<?php echo 'https://asifulmamun.info/data/access/route_alhaiatululya.com.js'; ?>"></script>
 </body>
 
 </html>
